@@ -1,0 +1,172 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* =========================================================
+   GrihaFinance Global Theme Variables (Light & Dark)
+   ========================================================= */
+:root {
+  color-scheme: light;
+
+  /* Space-separated RGB channels for Tailwind opacity utilities */
+  --gf-bg-rgb: 248 250 252;             /* #F8FAFC */
+  --gf-bg-secondary-rgb: 255 255 255;   /* #FFFFFF */
+  --gf-card-rgb: 255 255 255;           /* #FFFFFF */
+  --gf-card-elevated-rgb: 248 250 252;  /* #F8FAFC */
+  --gf-muted-rgb: 241 245 249;          /* #F1F5F9 */
+
+  --gf-text-rgb: 23 32 51;              /* #172033 */
+  --gf-text-secondary-rgb: 100 116 139; /* #64748B */
+  --gf-border-rgb: 226 232 240;         /* #E2E8F0 */
+
+  --gf-accent-rgb: 5 150 105;           /* #059669 */
+  --gf-accent-hover-rgb: 4 120 87;      /* #047857 */
+  --gf-success-rgb: 22 163 74;          /* #16A34A */
+  --gf-warning-rgb: 245 158 11;         /* #F59E0B */
+  --gf-error-rgb: 225 29 72;            /* #E11D48 */
+
+  /* Shadows */
+  --gf-shadow-subtle: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.02);
+  --gf-shadow-card: 0 4px 10px -2px rgba(15, 23, 42, 0.05), 0 2px 4px -2px rgba(15, 23, 42, 0.03);
+  --gf-shadow-elevated: 0 12px 24px -4px rgba(15, 23, 42, 0.08), 0 4px 8px -4px rgba(15, 23, 42, 0.04);
+
+  /* Skeleton & Scrollbar */
+  --gf-skeleton-base: #E2E8F0;
+  --gf-skeleton-highlight: #F1F5F9;
+  --gf-scrollbar-track: #F1F5F9;
+  --gf-scrollbar-thumb: #CBD5E1;
+  --gf-scrollbar-thumb-hover: #94A3B8;
+
+  /* Chart Tokens */
+  --gf-chart-grid: #E2E8F0;
+  --gf-chart-tick: #64748B;
+  --gf-chart-cursor: rgba(15, 23, 42, 0.04);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --gf-bg-rgb: 11 17 32;                /* #0B1120 */
+  --gf-bg-secondary-rgb: 17 24 39;      /* #111827 */
+  --gf-card-rgb: 23 34 53;              /* #172235 */
+  --gf-card-elevated-rgb: 30 41 59;     /* #1E293B */
+  --gf-muted-rgb: 30 41 59;             /* #1E293B */
+
+  --gf-text-rgb: 248 250 252;           /* #F8FAFC */
+  --gf-text-secondary-rgb: 148 163 184; /* #94A3B8 */
+  --gf-border-rgb: 41 53 72;            /* #293548 */
+
+  --gf-accent-rgb: 16 185 129;          /* #10B981 */
+  --gf-accent-hover-rgb: 5 150 105;     /* #059669 */
+  --gf-success-rgb: 34 197 94;          /* #22C55E */
+  --gf-warning-rgb: 245 158 11;         /* #F59E0B */
+  --gf-error-rgb: 248 113 113;          /* #F87171 */
+
+  /* Calibrated dark shadows */
+  --gf-shadow-subtle: 0 1px 3px 0 rgba(2, 6, 23, 0.35), 0 1px 2px -1px rgba(2, 6, 23, 0.25);
+  --gf-shadow-card: 0 6px 16px -4px rgba(2, 6, 23, 0.45), 0 2px 6px -2px rgba(2, 6, 23, 0.3);
+  --gf-shadow-elevated: 0 18px 34px -8px rgba(2, 6, 23, 0.65), 0 6px 12px -4px rgba(2, 6, 23, 0.4);
+
+  /* Skeleton & Scrollbar */
+  --gf-skeleton-base: #1E293B;
+  --gf-skeleton-highlight: #293548;
+  --gf-scrollbar-track: #0B1120;
+  --gf-scrollbar-thumb: #293548;
+  --gf-scrollbar-thumb-hover: #3B4C66;
+
+  /* Chart Tokens */
+  --gf-chart-grid: #293548;
+  --gf-chart-tick: #94A3B8;
+  --gf-chart-cursor: rgba(148, 163, 184, 0.08);
+}
+
+@layer base {
+  html {
+    font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+    background-color: rgb(var(--gf-bg-rgb));
+    color: rgb(var(--gf-text-rgb));
+  }
+}
+
+/* Smooth theme-switching crossfade across surfaces and typography */
+html.theme-transitioning,
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition-property: background-color, border-color, color, fill, stroke, box-shadow !important;
+  transition-duration: 240ms !important;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+/* Subtle fintech grid backdrop for authentication canvas */
+.bg-fintech-grid {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* Calm shimmer surface for loading skeletons */
+@keyframes skeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--gf-skeleton-base) 25%,
+    var(--gf-skeleton-highlight) 50%,
+    var(--gf-skeleton-base) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.6s ease-in-out infinite;
+}
+
+/* Smooth hover focus on Recharts bars and pie slices */
+.recharts-bar-rectangle path,
+.recharts-pie-sector path {
+  transition: opacity 180ms ease-out, filter 180ms ease-out;
+}
+
+.recharts-bar-rectangle:hover path,
+.recharts-pie-sector:hover path {
+  filter: brightness(1.08);
+}
+
+/* Theme-aware subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--gf-scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--gf-scrollbar-thumb);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gf-scrollbar-thumb-hover);
+}
+
+/* Respect user motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

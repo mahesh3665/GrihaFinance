@@ -1,0 +1,124 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String            @id @default(uuid())
+  email           String            @unique
+  password        String
+  name            String
+  currency        String            @default("₹")
+  monthlyIncome   Float             @default(0)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  transactions    Transaction[]
+  budgets         Budget[]
+  savingsGoals    SavingsGoal[]
+  savedSchemes    UserSavedScheme[]
+  planningProfile PlanningProfile?
+}
+
+model Transaction {
+  id               String   @id @default(uuid())
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type             String   // "INCOME" or "EXPENSE"
+  category         String
+  amount           Float
+  date             DateTime
+  description      String
+  paymentMethod    String   @default("UPI")
+  isRecurring      Boolean  @default(false)
+  billingFrequency String?  // "MONTHLY", "YEARLY", null
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([userId, date])
+}
+
+model Budget {
+  id             String   @id @default(uuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category       String
+  monthlyLimit   Float
+  month          Int      // 1-12
+  year           Int
+  alertThreshold Float    @default(80.0) // 80% threshold for warning
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([userId, category, month, year])
+  @@index([userId, month, year])
+}
+
+model SavingsGoal {
+  id                         String   @id @default(uuid())
+  userId                     String
+  user                       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name                       String
+  targetAmount               Float
+  currentAmount              Float    @default(0)
+  monthlyPlannedContribution Float    @default(0)
+  deadline                   DateTime
+  category                   String   @default("General")
+  color                      String   @default("#10B981")
+  createdAt                  DateTime @default(now())
+  updatedAt                  DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model GovernmentScheme {
+  id                  String            @id @default(uuid())
+  name                String
+  category            String            // "Housing", "Women & Children", "Healthcare", "Retirement & Pension", "Agriculture & Rural", "Small Business / MSME", "Household Savings"
+  shortDescription    String
+  purpose             String
+  eligibilitySummary  String
+  eligibilityCriteria String            // JSON string of criteria list
+  benefits            String
+  requiredDocuments   String            // JSON string of documents list
+  officialSourceUrl   String
+  sponsor             String            @default("Central Government")
+  isEducationalSample Boolean           @default(true)
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+
+  savedByUsers        UserSavedScheme[]
+}
+
+model UserSavedScheme {
+  id        String           @id @default(uuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  schemeId  String
+  scheme    GovernmentScheme @relation(fields: [schemeId], references: [id], onDelete: Cascade)
+  notes     String?
+  status    String           @default("EXPLORING") // "EXPLORING", "APPLIED", "BENEFITING"
+  createdAt DateTime         @default(now())
+
+  @@unique([userId, schemeId])
+  @@index([userId])
+}
+
+model PlanningProfile {
+  id                           String   @id @default(uuid())
+  userId                       String   @unique
+  user                         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  monthlyEssentialExpenses     Float    @default(0)
+  monthlyDiscretionaryExpenses Float    @default(0)
+  currentEmergencyBuffer       Float    @default(0)
+  targetEmergencyMonths        Int      @default(6)
+  householdSize                Int      @default(3)
+  primaryIncomeSource          String   @default("Salaried") // "Salaried", "Business/Self-Employed", "Mixed"
+  riskFactor                   String   @default("Medium")   // "Low", "Medium", "High"
+  notes                        String?
+  updatedAt                    DateTime @updatedAt
+}
