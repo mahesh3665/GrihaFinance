@@ -11,7 +11,9 @@ if (!process.env.DATABASE_URL) {
   dotenv.config({ path: path.join(__dirname, '..', '.env') });
 }
 
-const databaseUrl = process.env.DATABASE_URL || 'file:./dev.db';
+const databaseUrl = (process.env.DATABASE_URL || 'file:./dev.db')
+  .trim()
+  .replace(/^["']|["']$/g, '');
 const isPostgres =
   databaseUrl.startsWith('postgresql://') || databaseUrl.startsWith('postgres://');
 
